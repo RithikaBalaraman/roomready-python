@@ -1,12 +1,19 @@
 """Request and response models. Every response goes through one of these; bodies use Field constraints."""
 from datetime import datetime, timezone
 from typing import Annotated, Literal
-
 from pydantic import BaseModel, Field, PlainSerializer
-
 RoomType = Literal["Standard", "Deluxe", "Suite"]
 RoomState = Literal["occupied", "dirty", "assigned", "cleaning", "toinspect", "ready", "out_of_order"]
+Result = Literal["pass", "fail"] 
 
+
+class InspectOut(BaseModel):
+    inspection_id: str
+    room: str
+    cleaned_by: str
+    inspected_by: str
+    result: Result
+    state: RoomState
 
 def _iso_z(dt: datetime) -> str:
     """SQLite hands naive datetimes back; everything the app stores is UTC, so a naive value is UTC, never local time."""
@@ -72,10 +79,23 @@ class StartOut(BaseModel):
 
 class FinishOut(BaseModel):
     """This answer's shape: the room's state is not part of it — read the room (it is toinspect)."""
-
     assignment_id: str
     finished_at: UtcZ
     clean_minutes: int
+
+
+class InspectIn(BaseModel):
+    room: str = Field(min_length=3, max_length=8)
+    inspector: str = Field(min_length=3, max_length=8)
+    result: Result
+
+class InspectOut(BaseModel):
+    inspection_id: str
+    room: str
+    cleaned_by: str
+    inspected_by: str
+    result: Result
+    state: RoomState
 
     
 class HousekeepersOut(BaseModel):
