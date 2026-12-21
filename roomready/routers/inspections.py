@@ -25,13 +25,16 @@ router = APIRouter(prefix="/inspections", tags=["inspections"])
 )
 def inspect(body: InspectIn, session: SessionDep, clock: ClockDep) -> InspectOut:
     prop = get_property(session, PROPERTY[0])
-    inspection = inspections.inspect(session, prop, body.room, body.inspector, body.result, clock)
+    outcome = inspections.inspect(session, prop, body.room, body.inspector, body.result, clock)
+    readiness = outcome.readiness
     return InspectOut(
-        inspection_id=inspection_public(inspection.id),
+        inspection_id=inspection_public(outcome.inspection.id),
         room=body.room,
-        inspector=body.inspector,
+        cleaned_by=outcome.cleaner.code,
+        inspected_by=body.inspector,
         result=body.result,
-        inspected_at=inspection.inspected_at,
-        margin_minutes=inspection.margin_minutes,
-        state="ready" if body.result == "pass" else "dirty",
+        state=outcome.state,
+        ready_at=readiness.ready_at if readiness else None,
+        arrival_at=readiness.arrival_at if readiness else None,
+        margin_minutes=readiness.margin_minutes if readiness else None,
     )
