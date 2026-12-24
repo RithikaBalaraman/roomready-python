@@ -1,4 +1,4 @@
-"""One settings object, read once at start-up. Nothing is hard-coded."""
+"""One settings object, read once at start-up. Nothing is hard-coded; an env-file can feed it."""
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     inspection_required_for: str = "Standard,Deluxe,Suite"   # which room types need inspection
     stall_after_minutes: int = 60                            # reported in GET /settings; no rule reads it
     seed_dir: str = "seed"
-    host: str = "0.0.0.0"                                    # bind every interface
+    host: str = "0.0.0.0"                                    # bind every interface; the ready log line prints it
     port: int = 8080
 
     @field_validator("inspection_required_for")
